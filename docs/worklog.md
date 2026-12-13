@@ -9,10 +9,125 @@ Status ringkas:
 | :-- | :-- |
 | PRD v1.0 | Ada, jadi baseline |
 | `solution.md` (13 temuan) | Ada, jadi urutan kerja |
-| Kode produk (`index.html`, `Code.gs`) | **Belum ada** |
-| Deployment (Apps Script, Cloudflare) | **Belum ada** |
+| Kode produk (`index.html`, `Code.gs`) | Ada: baseline PRD. Temuan solution.md belum diterapkan |
+| Uji lokal | 46 uji `node:test` lulus (lihat entri terbaru) |
+| Deployment (Apps Script, Cloudflare) | **Belum ada** — menunggu human |
 | Version control | Lokal: repo git `main`, commit awal `618b151`. Remote: belum ada, diurus human |
 | Keputusan D1–D3 | **OPEN**, tidak diambil sendiri |
+
+---
+
+## 2026-12-13 · Implementasi baseline PRD: `index.html` + `Code.gs`
+
+**Siapa.** Agen, atas instruksi human: "sesuai prd".
+
+**Arti instruksi.** Bangun produk sesuai PRD apa adanya. Temuan `solution.md`
+yang belum mendapat keputusan atau persetujuan **tidak** diterapkan. Ini
+mengalahkan urutan kerja di `AGENTS.md` karena instruksi human terbaru berada
+di atas semua sumber lain.
+
+**File baru.**
+
+| File | Isi | Acuan |
+| :-- | :-- | :-- |
+| `index.html` | 811 baris. Satu file, HTML/CSS/JS murni, tanpa dependensi | PRD §7, §11, §12, §13.1 |
+| `Code.gs` | 497 baris. `doGet`, `doPost`, fungsi murni, penulisan sheet | PRD §8, §9, §13.1 |
+| `tests/logic.test.js` | 24 uji fungsi murni | — |
+| `tests/alur.test.js` | 11 uji `doPost` memakai tiruan Spreadsheet/Drive | — |
+| `tests/halaman.test.js` | 11 uji statis kontrak `index.html` | — |
+
+**Yang diterapkan, per bagian PRD.**
+
+- §6.3 + §8.5: urutan `lock → validasi → tab → simpan foto → cari header → tulis`.
+  Lock diambil di awal, dilepas di `finally` walau ada galat.
+- §7.1: field asrama (dari tab, cadangan Tulip/Dahlia/Lili), nomor kamar
+  (keypad angka), keterangan, prioritas tanpa nilai bawaan, foto 1–3.
+- §7.2: hanya JPG/PNG/WebP, digambar ulang ke canvas, sisi terpanjang 2560 px,
+  kualitas 0,9, tidak diperbesar, diproses satu per satu.
+- §7.3: validasi klien, tombol "Mengirim…" nonaktif, `text/plain;charset=utf-8`,
+  pesan server dan pesan jaringan dibedakan, isi form tidak hilang saat gagal,
+  layar konfirmasi tanpa muat ulang.
+- §8.2: pesan persis `Data belum lengkap.` dan `Prioritas tidak valid.`.
+- §8.3: nama `[Asrama]_[NoKamar]_[yyyyMMdd-HHmmss]_[Urutan].jpg`, akses
+  "siapa pun yang memiliki tautan", zona waktu Asia/Jakarta.
+- §8.4: header dicari di 30 baris pertama, kolom dipetakan dari teks header,
+  kamar dinormalkan, keterangan ditambah (bukan ditimpa) dengan awalan tanggal,
+  prioritas tertinggi dipertahankan, status hanya diisi bila kosong.
+- §9.2: bentuk JSON permintaan dan balasan sama dengan kontrak.
+- §11: palet, Playfair Display + DM Sans, hero bergaris diagonal, lencana bulat,
+  kartu intro menumpuk ke atas, form maksimal 520 px.
+- §12: label di semua input, fokus terlihat, `aria-live` pada pesan status,
+  tombol hapus foto berlabel, nyaman di 360 px.
+- §14: setiap balasan `doGet`/`doPost` berupa JSON dari `ContentService`.
+
+**Penyimpangan sadar dari teks PRD (3 hal).**
+
+1. `FOLDER_ID` dibaca dari **Script Properties**, bukan ditulis di `Code.gs`.
+   `AGENTS.md` melarang ID asli masuk kode. PRD §13.1 dan §15 sudah diperbarui,
+   termasuk langkah `simpanKonfigurasi()` dan `ujiIzinDrive()`.
+2. Tanggal Lapor ditulis sebagai objek `Date` + `setNumberFormat("yyyy-mm-dd")`,
+   bukan string. PRD §8.4 hanya mewajibkan formatnya; objek `Date` satu-satunya
+   cara menjamin tampilan itu tidak bergeser oleh locale sheet.
+3. Foto yang sudah tersimpan dipindah ke sampah bila penulisan sheet gagal.
+   Diperlukan agar PRD §12 "laporan tidak dicatat sebagian" benar-benar berlaku.
+
+**Temuan `solution.md` yang sengaja BELUM diterapkan.**
+
+| Temuan | Alasan |
+| :-- | :-- |
+| 1 (model data) | Digerbangi D1 yang masih OPEN |
+| 2 (passcode, honeypot, rate limit) | Butuh nilai passcode asli dari human |
+| 3 (pindah lock) | PRD §6.3 menaruh lock di awal; instruksi "sesuai prd" |
+| 4 (`request_id`) | Di luar PRD; mengubah §9.2 |
+| 5 (1600 px, q0.75) | PRD §7.2 menetapkan 2560 px, kualitas 0,9 |
+| 6 (format kamar ketat) | Menggantung pada D2 dan format kamar asli |
+| 8 (hentikan `setSharing`) | Digerbangi D3 yang masih OPEN |
+| 9 (timeout 60 s, pesan netral) | Di luar PRD; butuh temuan 4 lebih dulu agar jujur |
+| 10 (sembunyikan tab, cache) | Di luar PRD; `doGet` masih mengembalikan semua tab |
+| 11 (spreadsheet permanen) | Hanya bagian Script Properties yang diambil (wajib) |
+| 12 (cocok header ketat) | Digerbangi D1; pencocokan "mengandung" tetap dipakai, tetapi kata kunci per kolom sudah tidak ambigu |
+| 13 (penerimaan, `_log`, notifikasi privasi, iOS) | Di luar PRD. Bagian tanggal, sanitasi nama file, dan pembersihan foto sudah masuk karena diwajibkan §12/R5 |
+
+**Masalah yang ditemukan saat QA dan sudah diperbaiki.**
+
+`.bidang label { display:block }` menimpa `.unggah { display:grid }`, sehingga
+area unggah tampil satu baris berdesakan (terlihat di tangkapan layar pertama).
+Diperbaiki dengan `.bidang > label:not(.unggah)`. Tangkapan layar ulang bersih.
+
+**Uji yang dijalankan (semua terlihat di output).**
+
+| Perintah | Hasil |
+| :-- | :-- |
+| `node --check` pada JS inline `index.html` | lolos (354 baris skrip) |
+| `node --check` pada `Code.gs` (disalin ke `.js`) | lolos |
+| `node --test tests/` | **46 uji, 46 lulus, 0 gagal** |
+| `python3 -m http.server` + Firefox headless 390×1300 | Halaman, state kosong, form terisi + 3 pratinjau foto + pesan merah, dan layar konfirmasi dirender benar |
+| Firefox headless 360×700 | Tata letak tidak pecah di lebar minimum PRD |
+
+**Belum diuji — daftar manual untuk human (semua *unverified*).**
+
+1. Tempel `Code.gs` ke Apps Script, isi `FOLDER_ID`, jalankan `ujiIzinDrive()`,
+   deploy versi baru, lalu isi `SCRIPT_URL` di `index.html`.
+2. T1 — buka halaman di HP: dropdown berisi Tulip, Dahlia, Lili dari `doGet`.
+3. T2 — kirim laporan 3 foto ke kamar baru: satu baris baru, 3 tautan, status
+   "Belum Ditangani".
+4. T3–T6 — laporan berulang, prioritas naik, prioritas tidak turun, status
+   pengurus tidak diubah. (Sudah disimulasikan di `tests/alur.test.js`, tetapi
+   belum terhadap Sheet sungguhan.)
+5. T7–T11 — tanpa foto, 5 foto, PDF, klik ganda, mode pesawat.
+6. T13 — hapus baris judul di atas header, pastikan pencatatan tetap benar.
+7. T14 — dua penghuni mengirim bersamaan.
+8. T15 — foto asli HP 3–8 MB × 3, ukur waktu dan ukuran kiriman di DevTools.
+9. Safari iOS dan Chrome Android sungguhan.
+
+**Keputusan terbuka yang disentuh.** D1, D2, D3 — tidak ada yang diubah.
+D3 terlihat langsung di `Code.gs`: `file.setSharing(ANYONE_WITH_LINK, VIEW)`
+mengikuti PRD §8.3. Bila D3 dijawab "pengurus saja", baris itu yang dihapus.
+Dua masukan human masih dibutuhkan: nilai passcode per asrama dan format nomor
+kamar asli.
+
+**File yang diubah.** `index.html`, `Code.gs`, `tests/*.js` (baru), PRD §13.1
+dan §15 Tahap 2, `docs/worklog.md`.
 
 ---
 

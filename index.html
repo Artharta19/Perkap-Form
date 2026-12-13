@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lapor Kerusakan Fasilitas Asrama</title>
+<meta name="description" content="Form laporan kerusakan fasilitas kamar asrama PRTA Universitas Negeri Malang.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@800;900&display=swap">
+<style>
+  :root {
+    /* Palet PRD 11.2 */
+    --hijau-tua: #1F4D3A;
+    --hijau-sedang: #2F6B50;
+    --hijau-terang: #4A8A6A;
+    --krem: #F4EFE3;
+    --tinta: #1D2B24;
+    --garis: #D9D2C0;
+    --merah-galat: #B3261E;
+
+    --panel: #FCF9F2;
+    --panel-garis: #E8E1CF;
+    --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --lebar: 520px;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--krem);
+    color: var(--tinta);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Hero PRD 11.4 ---------- */
+  .hero {
+    position: relative;
+    padding: 20px 20px 64px;
+    background-color: var(--hijau-sedang);
+    background-image:
+      repeating-linear-gradient(135deg, rgba(244, 239, 227, 0.07) 0 2px, rgba(244, 239, 227, 0) 2px 11px),
+      linear-gradient(160deg, var(--hijau-sedang) 0%, var(--hijau-tua) 100%);
+    text-align: center;
+  }
+
+  .lencana {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1.5px solid rgba(244, 239, 227, 0.55);
+    border-radius: 50%;
+    color: var(--krem);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-indent: 0.14em;
+  }
+
+  .hero h1 {
+    margin: 34px 0 0;
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(2rem, 10vw, 3.15rem);
+    line-height: 1.02;
+    letter-spacing: 0.01em;
+    color: var(--krem);
+    text-wrap: balance;
+  }
+
+  /* ---------- Kartu intro ---------- */
+  .bungkus {
+    max-width: var(--lebar);
+    margin: 0 auto;
+    padding: 0 16px 44px;
+  }
+
+  .kartu-intro {
+    position: relative;
+    margin-top: -44px;
+    padding: 22px 22px 24px;
+    border-radius: var(--radius);
+    background: var(--hijau-tua);
+    box-shadow: 0 18px 38px rgba(29, 43, 36, 0.22);
+    color: var(--krem);
+  }
+
+  .kartu-intro .label {
+    margin: 0 0 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(244, 239, 227, 0.78);
+  }
+
+  .kartu-intro h2 {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 6.6vw, 1.9rem);
+    line-height: 1.15;
+  }
+
+  .kartu-intro p {
+    margin: 0;
+    font-size: 0.94rem;
+    color: rgba(244, 239, 227, 0.88);
+  }
+
+  /* ---------- Panel form ---------- */
+  .panel {
+    margin-top: 16px;
+    padding: 22px 18px 24px;
+    border: 1px solid var(--panel-garis);
+    border-radius: var(--radius);
+    background: var(--panel);
+  }
+
+  .panel .catatan {
+    margin: 0 0 18px;
+    font-size: 0.82rem;
+    color: #6B7A72;
+  }
+
+  .bidang { margin-bottom: 18px; }
+
+  .bidang > label:not(.unggah) {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .bidang .petunjuk {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 0.8rem;
+    color: #6B7A72;
+  }
+
+  input[type="text"],
+  textarea,
+  select {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid var(--garis);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--tinta);
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  textarea { min-height: 104px; resize: vertical; }
+
+  select {
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--hijau-tua) 50%),
+      linear-gradient(135deg, var(--hijau-tua) 50%, transparent 50%);
+    background-position:
+      right 18px center,
+      right 12px center;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-right: 38px;
+  }
+
+  input::placeholder, textarea::placeholder { color: #9AA69F; }
+
+  input[type="text"]:hover,
+  textarea:hover,
+  select:hover { border-color: #C3BBA5; }
+
+  :focus-visible {
+    outline: 3px solid var(--hijau-terang);
+    outline-offset: 2px;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus,
+  select:focus { border-color: var(--hijau-terang); }
+
+  /* ---------- Foto ---------- */
+  .unggah {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 20px 16px;
+    border: 1.5px dashed var(--garis);
+    border-radius: 12px;
+    background: #fff;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .unggah:hover { border-color: var(--hijau-terang); background: #FFFDF8; }
+  .unggah:focus-within { outline: 3px solid var(--hijau-terang); outline-offset: 2px; }
+
+  .unggah .ikon { color: var(--hijau-terang); }
+  .unggah .ajak { font-size: 0.95rem; font-weight: 500; color: var(--hijau-tua); }
+  .unggah .ket { font-size: 0.8rem; color: #6B7A72; }
+
+  .unggah.penuh {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .berkas {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .pratinjau {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pratinjau:empty { display: none; }
+
+  .pratinjau li {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #E7E1D2;
+  }
+
+  .pratinjau img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hapus {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(29, 43, 36, 0.82);
+    color: var(--krem);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .hapus:hover { background: var(--merah-galat); }
+
+  /* ---------- Tombol & pesan ---------- */
+  .tombol {
+    display: block;
+    width: 100%;
+    min-height: 50px;
+    padding: 14px 18px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--hijau-tua);
+    color: var(--krem);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .tombol:hover:not(:disabled) { background: var(--hijau-sedang); }
+  .tombol:active:not(:disabled) { transform: translateY(1px); }
+  .tombol:disabled { background: #8E9C95; cursor: progress; }
+
+  .tombol-kedua {
+    background: transparent;
+    border: 1.5px solid var(--hijau-tua);
+    color: var(--hijau-tua);
+  }
+
+  .tombol-kedua:hover:not(:disabled) { background: rgba(31, 77, 58, 0.07); }
+
+  .pesan {
+    margin: 14px 0 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .pesan:empty { margin: 0; }
+  .pesan.galat { color: var(--merah-galat); }
+  .pesan.info { color: var(--hijau-tua); }
+
+  /* ---------- Layar konfirmasi ---------- */
+  .konfirmasi {
+    margin-top: 16px;
+    padding: 32px 24px;
+    border: 1px solid var(--panel-garis);
+    border-radius: var(--radius);
+    background: var(--panel);
+    text-align: center;
+  }
+
+  .konfirmasi .centang {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: var(--hijau-tua);
+    color: var(--krem);
+  }
+
+  .konfirmasi h2 {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: 1.7rem;
+    color: var(--hijau-tua);
+  }
+
+  .konfirmasi p {
+    margin: 0 0 22px;
+    font-size: 0.94rem;
+    color: #4A5851;
+  }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 380px) {
+    .bungkus { padding-left: 12px; padding-right: 12px; }
+    .panel { padding: 18px 14px 20px; }
+    .kartu-intro { padding: 20px 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="lencana" aria-hidden="true">PRTA</div>
+  <h1>SELAMAT DATANG</h1>
+</header>
+
+<main class="bungkus">
+
+  <section class="kartu-intro" aria-labelledby="judul-kartu">
+    <p class="label">BIDANG KESEJAHTERAAN · PRTA ASRAMA UM</p>
+    <h2 id="judul-kartu">Lapor Kerusakan Fasilitas</h2>
+    <p>Isi form di bawah dan lampirkan foto kerusakan. Laporan langsung masuk ke catatan pengurus.</p>
+  </section>
+
+  <section class="panel" id="panel-form" aria-label="Form laporan kerusakan">
+    <p class="catatan">Semua kolom wajib diisi.</p>
+
+    <form id="form-laporan" novalidate>
+
+      <div class="bidang">
+        <label for="asrama">Asrama</label>
+        <select id="asrama" name="asrama" required>
+          <option value="" selected disabled>Memuat daftar asrama…</option>
+        </select>
+      </div>
+
+      <div class="bidang">
+        <label for="nomor-kamar">Nomor kamar</label>
+        <input id="nomor-kamar" name="nomor_kamar" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="Contoh: 101" required>
+      </div>
+
+      <div class="bidang">
+        <label for="keterangan">Keterangan kerusakan</label>
+        <textarea id="keterangan" name="keterangan" rows="4"
+                  placeholder="Sebutkan fasilitas yang rusak, misalnya: lampu utama mati dan kran bocor."
+                  required></textarea>
+      </div>
+
+      <div class="bidang">
+        <label for="prioritas">Prioritas</label>
+        <select id="prioritas" name="prioritas" required aria-describedby="petunjuk-prioritas">
+          <option value="" selected disabled>Pilih prioritas</option>
+          <option value="Tinggi">Tinggi</option>
+          <option value="Sedang">Sedang</option>
+          <option value="Rendah">Rendah</option>
+        </select>
+        <span class="petunjuk" id="petunjuk-prioritas">
+          Tinggi untuk kerusakan yang mengganggu keselamatan atau pemakaian kamar,
+          Sedang untuk yang mengganggu kenyamanan, Rendah untuk kerusakan ringan.
+        </span>
+      </div>
+
+      <div class="bidang">
+        <label for="foto">Foto kerusakan</label>
+        <label class="unggah" id="area-unggah" for="foto">
+          <span class="ikon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4m0 0L8 8m4-4 4 4"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+          </span>
+          <span class="ajak">Tambah foto</span>
+          <span class="ket">JPG, PNG, atau WebP · maksimal 3 foto</span>
+        </label>
+        <input class="berkas" id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <ul class="pratinjau" id="pratinjau" aria-label="Foto yang sudah dipilih"></ul>
+      </div>
+
+      <button class="tombol" id="kirim" type="submit">Kirim laporan</button>
+      <p class="pesan" id="pesan" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="konfirmasi" id="panel-sukses" hidden aria-labelledby="judul-sukses">
+    <div class="centang" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m5 13 4 4L19 7"/>
+      </svg>
+    </div>
+    <h2 id="judul-sukses">Laporan terkirim</h2>
+    <p>Pengurus sudah menerima laporan ini dan akan menindaklanjutinya.</p>
+    <button class="tombol tombol-kedua" id="laporan-baru" type="button">Buat laporan baru</button>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // PRD 13.1: isi dengan URL Web App aktif yang berakhiran /exec.
+  var SCRIPT_URL = '';
+
+  var ASRAMA_CADANGAN = ['Tulip', 'Dahlia', 'Lili'];
+  var MAKS_FOTO = 3;
+  var SISI_MAKS = 2560;          // PRD 7.2: batas sisi terpanjang
+  var MUTU_JPEG = 0.9;           // PRD 7.2: kualitas 0,9
+  var TIPE_DIIZINKAN = ['image/jpeg', 'image/png', 'image/webp'];
+
+  var form = document.getElementById('form-laporan');
+  var panelForm = document.getElementById('panel-form');
+  var panelSukses = document.getElementById('panel-sukses');
+  var pilihAsrama = document.getElementById('asrama');
+  var isianKamar = document.getElementById('nomor-kamar');
+  var isianKeterangan = document.getElementById('keterangan');
+  var pilihPrioritas = document.getElementById('prioritas');
+  var isianFoto = document.getElementById('foto');
+  var areaUnggah = document.getElementById('area-unggah');
+  var daftarPratinjau = document.getElementById('pratinjau');
+  var tombolKirim = document.getElementById('kirim');
+  var kolomPesan = document.getElementById('pesan');
+  var tombolBaru = document.getElementById('laporan-baru');
+
+  var foto = [];        // { dataUrl, base64, nama }
+  var sedangProses = false;
+
+  /* ---------- Pesan ---------- */
+
+  function tampilPesan(teks, jenis) {
+    kolomPesan.textContent = teks || '';
+    kolomPesan.className = 'pesan' + (jenis ? ' ' + jenis : '');
+  }
+
+  function kosongkanPesan() {
+    tampilPesan('', '');
+  }
+
+  /* ---------- Daftar asrama (PRD 7.1) ---------- */
+
+  function isiAsrama(daftar) {
+    var sekarang = pilihAsrama.value;
+    pilihAsrama.innerHTML = '';
+
+    var awal = document.createElement('option');
+    awal.value = '';
+    awal.disabled = true;
+    awal.textContent = 'Pilih asrama';
+    pilihAsrama.appendChild(awal);
+
+    daftar.forEach(function (nama) {
+      var opsi = document.createElement('option');
+      opsi.value = nama;
+      opsi.textContent = nama;
+      pilihAsrama.appendChild(opsi);
+    });
+
+    if (sekarang && daftar.indexOf(sekarang) !== -1) pilihAsrama.value = sekarang;
+    else pilihAsrama.selectedIndex = 0;
+  }
+
+  function muatAsrama() {
+    isiAsrama(ASRAMA_CADANGAN);
+    if (!SCRIPT_URL) return;
+
+    fetch(SCRIPT_URL, { method: 'GET', cache: 'no-store' })
+      .then(function (respons) {
+        if (!respons.ok) throw new Error('server');
+        return respons.json();
+      })
+      .then(function (data) {
+        if (data && data.status === 'ok' && Array.isArray(data.asrama) && data.asrama.length) {
+          isiAsrama(data.asrama);
+        }
+      })
+      .catch(function () {
+        // Daftar cadangan sudah tampil; tidak perlu mengganggu penghuni.
+      });
+  }
+
+  /* ---------- Foto (PRD 7.2) ---------- */
+
+  function perbaruiPratinjau() {
+    daftarPratinjau.innerHTML = '';
+
+    foto.forEach(function (item, indeks) {
+      var li = document.createElement('li');
+
+      var gambar = document.createElement('img');
+      gambar.src = item.dataUrl;
+      gambar.alt = 'Pratinjau foto ' + (indeks + 1);
+
+      var hapus = document.createElement('button');
+      hapus.type = 'button';
+      hapus.className = 'hapus';
+      hapus.setAttribute('aria-label', 'Hapus foto ' + (indeks + 1));
+      hapus.textContent = '×';
+      hapus.addEventListener('click', function () {
+        foto.splice(indeks, 1);
+        perbaruiPratinjau();
+        kosongkanPesan();
+      });
+
+      li.appendChild(gambar);
+      li.appendChild(hapus);
+      daftarPratinjau.appendChild(li);
+    });
+
+    var penuh = foto.length >= MAKS_FOTO;
+    areaUnggah.classList.toggle('penuh', penuh);
+    areaUnggah.setAttribute('aria-disabled', penuh ? 'true' : 'false');
+    isianFoto.disabled = penuh;
+  }
+
+  function bacaGambar(berkas) {
+    return new Promise(function (selesai, gagal) {
+      var url = URL.createObjectURL(berkas);
+      var gambar = new Image();
+      gambar.onload = function () {
+        URL.revokeObjectURL(url);
+        selesai(gambar);
+      };
+      gambar.onerror = function () {
+        URL.revokeObjectURL(url);
+        gagal(new Error('Foto tidak bisa dibaca.'));
+      };
+      gambar.src = url;
+    });
+  }
+
+  function perkecil(gambar) {
+    var lebar = gambar.width || gambar.naturalWidth;
+    var tinggi = gambar.height || gambar.naturalHeight;
+    if (!lebar || !tinggi) throw new Error('Foto tidak bisa dibaca.');
+
+    var skala = Math.min(1, SISI_MAKS / Math.max(lebar, tinggi));
+    var kanvas = document.createElement('canvas');
+    kanvas.width = Math.max(1, Math.round(lebar * skala));
+    kanvas.height = Math.max(1, Math.round(tinggi * skala));
+
+    var konteks = kanvas.getContext('2d');
+    konteks.fillStyle = '#ffffff';
+    konteks.fillRect(0, 0, kanvas.width, kanvas.height);
+    konteks.drawImage(gambar, 0, 0, kanvas.width, kanvas.height);
+
+    return kanvas.toDataURL('image/jpeg', MUTU_JPEG);
+  }
+
+  function tipeFotoDiterima(berkas) {
+    if (TIPE_DIIZINKAN.indexOf(berkas.type) !== -1) return true;
+    if (berkas.type) return false;
+    // Sebagian browser tidak mengisi type; cek dari nama berkas.
+    return /\.(jpe?g|png|webp)$/i.test(berkas.name || '');
+  }
+
+  function tambahFoto(daftarBerkas) {
+    var sisa = MAKS_FOTO - foto.length;
+    if (sisa <= 0) {
+      tampilPesan('Maksimal 3 foto per laporan.', 'galat');
+      return;
+    }
+
+    var berkas = Array.prototype.slice.call(daftarBerkas || []);
+    var kelebihan = berkas.length > sisa;
+    berkas = berkas.slice(0, sisa);
+
+    var tidakDiterima = 0;
+    var rusak = 0;
+
+    function lanjut(posisi) {
+      if (posisi >= berkas.length) {
+        perbaruiPratinjau();
+        if (tidakDiterima > 0) {
+          tampilPesan('Hanya foto JPG, PNG, dan WebP yang diterima.', 'galat');
+        } else if (rusak > 0) {
+          tampilPesan('Foto tidak bisa dibaca. Pilih foto lain.', 'galat');
+        } else if (kelebihan) {
+          tampilPesan('Maksimal 3 foto per laporan.', 'galat');
+        } else {
+          kosongkanPesan();
+        }
+        return;
+      }
+
+      var satu = berkas[posisi];
+      if (!tipeFotoDiterima(satu)) {
+        tidakDiterima += 1;
+        lanjut(posisi + 1);
+        return;
+      }
+
+      // Satu per satu agar memori HP tidak penuh.
+      bacaGambar(satu)
+        .then(function (gambar) {
+          var dataUrl = perkecil(gambar);
+          foto.push({
+            dataUrl: dataUrl,
+            base64: dataUrl.split(',')[1] || '',
+            nama: 'foto' + (foto.length + 1) + '.jpg'
+          });
+        })
+        .catch(function () {
+          rusak += 1;
+        })
+        .then(function () {
+          lanjut(posisi + 1);
+        });
+    }
+
+    lanjut(0);
+  }
+
+  isianFoto.addEventListener('change', function () {
+    tambahFoto(isianFoto.files);
+    isianFoto.value = '';
+  });
+
+  /* ---------- Validasi & kirim (PRD 7.3) ---------- */
+
+  function ambilIsian() {
+    return {
+      asrama: pilihAsrama.value,
+      nomor_kamar: isianKamar.value.trim(),
+      keterangan: isianKeterangan.value.trim(),
+      prioritas: pilihPrioritas.value
+    };
+  }
+
+  function periksaFormulir(isi) {
+    if (!isi.asrama) return { pesan: 'Pilih asrama dulu.', fokus: pilihAsrama };
+    if (!isi.nomor_kamar) return { pesan: 'Isi nomor kamar.', fokus: isianKamar };
+    if (!isi.keterangan) return { pesan: 'Tulis keterangan kerusakan.', fokus: isianKeterangan };
+    if (!isi.prioritas) return { pesan: 'Pilih prioritas dulu.', fokus: pilihPrioritas };
+    if (foto.length === 0) return { pesan: 'Lampirkan minimal 1 foto.', fokus: isianFoto };
+    return null;
+  }
+
+  function siapkanMuatan(isi) {
+    return {
+      asrama: isi.asrama,
+      nomor_kamar: isi.nomor_kamar,
+      keterangan: isi.keterangan,
+      prioritas: isi.prioritas,
+      fotos: foto.map(function (item) {
+        return { filename: item.nama, mimeType: 'image/jpeg', base64: item.base64 };
+      })
+    };
+  }
+
+  function kunciTombol() {
+    sedangProses = true;
+    tombolKirim.disabled = true;
+    tombolKirim.textContent = 'Mengirim…';
+  }
+
+  function bukaTombol() {
+    sedangProses = false;
+    tombolKirim.disabled = false;
+    tombolKirim.textContent = 'Kirim laporan';
+  }
+
+  function tampilSukses() {
+    panelForm.hidden = true;
+    panelSukses.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function kirimLaporan(muatan) {
+    kunciTombol();
+    kosongkanPesan();
+
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(muatan)
+    })
+      .then(function (respons) {
+        return respons.text();
+      })
+      .then(function (teks) {
+        var data = null;
+        try {
+          data = JSON.parse(teks);
+        } catch (galat) {
+          data = null;
+        }
+
+        // Server membalas sesuatu yang bukan JSON: masalah ada di server.
+        if (!data || typeof data.status !== 'string') {
+          throw { jenis: 'server' };
+        }
+        if (data.status === 'ok') {
+          tampilSukses();
+          return;
+        }
+
+        tampilPesan(data.message || 'Laporan ditolak server. Periksa isi form lalu kirim lagi.', 'galat');
+        bukaTombol();
+      })
+      .catch(function (galat) {
+        if (galat && galat.jenis === 'server') {
+          tampilPesan('Server gagal memproses laporan. Coba kirim lagi sebentar lagi.', 'galat');
+        } else {
+          tampilPesan('Pengiriman gagal karena koneksi terputus. Periksa internet, lalu tekan Kirim laporan lagi.', 'galat');
+        }
+        bukaTombol();
+      });
+  }
+
+  form.addEventListener('submit', function (peristiwa) {
+    peristiwa.preventDefault();
+    if (sedangProses) return;
+
+    var isi = ambilIsian();
+    var salah = periksaFormulir(isi);
+    if (salah) {
+      tampilPesan(salah.pesan, 'galat');
+      salah.fokus.focus();
+      return;
+    }
+
+    if (!SCRIPT_URL) {
+      tampilPesan('Alamat server belum diisi. Hubungi pengurus.', 'galat');
+      return;
+    }
+
+    kirimLaporan(siapkanMuatan(isi));
+  });
+
+  /* ---------- Laporan baru (PRD 7.3) ---------- */
+
+  tombolBaru.addEventListener('click', function () {
+    form.reset();
+    foto = [];
+    perbaruiPratinjau();
+    kosongkanPesan();
+    bukaTombol();
+    panelSukses.hidden = true;
+    panelForm.hidden = false;
+    pilihAsrama.selectedIndex = 0;
+    pilihPrioritas.selectedIndex = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    pilihAsrama.focus();
+  });
+
+  /* ---------- Mulai ---------- */
+
+  perbaruiPratinjau();
+  muatAsrama();
+})();
+</script>
+</body>
+</html>

@@ -14,9 +14,9 @@ Form Lapor Kerusakan. Dipakai bersama `docs/worklog.md`.
 | `docs/solution.md` | uji tekan | 13 temuan (Problem → Proof → Fix), tes T16–T23, 3 keputusan terbuka | Sumber urutan kerja |
 | `Links/Links.docx` | tautan | Dua tautan: spreadsheet "SPS" dan folder Drive foto | Sumber ID asli. Lihat §3 |
 | `skills/` | pustaka skill | 10 skill desain/frontend, 367 file | Referensi. Lihat §4 |
-
-Belum ada kode produk di repo ini: **tidak ada `index.html`, tidak ada `Code.gs`**.
-PRD §13.1 dan `AGENTS.md` menyebut keduanya, tetapi file-nya belum dibuat.
+| `index.html` | frontend | Satu file: form, unggah foto, layar konfirmasi | Baseline PRD §7, §11, §12 |
+| `Code.gs` | backend | `doGet`, `doPost`, fungsi murni, penulisan sheet | Baseline PRD §8, §9 |
+| `tests/` | uji | 3 file, 46 uji `node:test` tanpa dependensi | Menjaga logika dan kontrak |
 
 ## 2. Dokumen di `docs/`
 
@@ -24,8 +24,8 @@ PRD §13.1 dan `AGENTS.md` menyebut keduanya, tetapi file-nya belum dibuat.
 | :-- | :-- |
 | PRD v1.0 | Ada, lengkap 19 bagian. Baseline |
 | `solution.md` | Ada, 13 temuan. Dipakai sebagai urutan kerja |
-| `inventory.md` | Baru — dokumen ini |
-| `worklog.md` | Baru — catatan kerja berurutan waktu |
+| `inventory.md` | Dokumen ini |
+| `worklog.md` | Catatan kerja berurutan waktu |
 
 ## 3. `Links/Links.docx` — hati-hati
 
@@ -61,11 +61,11 @@ Kesimpulan penting: mayoritas skill mengasumsikan React/Tailwind/npm atau API ke
 pihak ketiga. Hard rule `AGENTS.md` melarang semuanya. Yang boleh dipakai hanya
 **panduan desainnya**, bukan kode, dependensi, atau script-nya.
 
-## 5. Yang belum ada dan harus dibuat
+## 5. Yang belum ada
 
 | Item | Sumber acuan |
 | :-- | :-- |
-| `index.html` | PRD §7, §11, §12, §13.1 |
-| `Code.gs` | PRD §8, §9, §13.1 |
-| Uji `node:test` untuk fungsi murni | `AGENTS.md` bagian Verification |
-| `SCRIPT_URL` yang diisi | PRD §13.1 (butuh URL `/exec` asli dari human) |
+| `SCRIPT_URL` di `index.html` | PRD §13.1 — masih `''`, butuh URL `/exec` dari human |
+| `FOLDER_ID` di Script Properties | PRD §13.1 — diisi saat setup, bukan di kode |
+| Deployment Apps Script dan Cloudflare | PRD §15 — menunggu human |
+| Keputusan D1–D3 serta nilai passcode dan format nomor kamar | `AGENTS.md` |

@@ -317,7 +317,7 @@ Google Apps Script (Web App)
 | Item | Nilai / Aturan |
 | :-- | :-- |
 | `SCRIPT_URL` di `index.html` | Harus sama dengan URL Web App aktif (berakhiran `/exec`) |
-| `FOLDER_ID` di `Code.gs` | `<FOLDER_ID>` |
+| `FOLDER_ID` | `<FOLDER_ID>` — dibaca dari **Script Properties**, tidak ditulis di `Code.gs` |
 | Execute as | **Me** (akun pemilik script) |
 | Who has access | **Anyone** |
 | Akses akun script | Editor pada folder foto dan spreadsheet |
@@ -326,6 +326,8 @@ Google Apps Script (Web App)
 
 Nilai asli `FOLDER_ID` dan `SHEET_ID` tidak dicetak di repo ini. Keduanya ada di
 `Links/Links.docx`, dan file itu tidak masuk version control (lihat `.gitignore`).
+`FOLDER_ID` disimpan sebagai Script Property dengan menjalankan `simpanKonfigurasi()`
+satu kali dari editor.
 
 ## 14. Penanganan Error dan Kasus Tepi
 
@@ -357,10 +359,11 @@ Nilai asli `FOLDER_ID` dan `SHEET_ID` tidak dicetak di repo ini. Keduanya ada di
 ### Tahap 2 — Backend
 
 1. Buka Extensions > Apps Script, tempel `Code.gs`, lalu simpan.
-2. Pastikan akun punya akses Editor ke folder foto.
-3. Jalankan fungsi uji Drive satu kali dari editor dan setujui izin yang diminta.
-4. Deploy > New deployment > Web app, Execute as **Me**, Who has access **Anyone**. Salin URL `/exec`.
-5. Buka URL `/exec` di browser. Hasil yang benar adalah JSON berisi daftar asrama.
+2. Buka Project Settings > Script Properties, tambahkan `FOLDER_ID` berisi ID folder foto. Cara lain: ganti placeholder di `simpanKonfigurasi()` lalu jalankan fungsi itu sekali dari editor.
+3. Pastikan akun punya akses Editor ke folder foto.
+4. Jalankan `ujiIzinDrive()` satu kali dari editor dan setujui izin yang diminta.
+5. Deploy > New deployment > Web app, Execute as **Me**, Who has access **Anyone**. Salin URL `/exec`.
+6. Buka URL `/exec` di browser. Hasil yang benar adalah JSON berisi daftar asrama.
 
 ### Tahap 3 — Frontend
 
