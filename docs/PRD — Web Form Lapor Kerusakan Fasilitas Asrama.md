@@ -137,7 +137,8 @@ Teks bantuan prioritas: *Tinggi* untuk kerusakan yang mengganggu keselamatan ata
 - Saat mengirim, tombol dinonaktifkan dan berteks "Mengirim…" untuk mencegah kiriman ganda.
 - Permintaan memakai `Content-Type: text/plain;charset=utf-8` agar terhindar dari preflight CORS Google Apps Script.
 - Bila backend membalas `status:"error"`, pesan dari server ditampilkan berwarna merah di bawah tombol.
-- Bila jaringan gagal, tampil pesan bahwa pengiriman gagal dan penghuni diminta mencoba lagi. Isi form dan foto tidak hilang.
+- Bila server tidak membalas dalam **60 detik** atau koneksi terputus, tampil pesan bahwa laporan belum tentu tersimpan dan perlu dikirim lagi. Isi form dan foto tidak hilang.
+- Bila server membalas tetapi isinya bukan JSON, pesan yang tampil menyebut masalah ada di server, bukan di koneksi penghuni. Dua jenis kegagalan ini tidak boleh memakai kalimat yang sama.
 - Setelah sukses, form disembunyikan dan halaman konfirmasi tampil. Tombol **Buat laporan baru** mengosongkan form dan foto tanpa memuat ulang halaman.
 
 ## 8. Kebutuhan Fungsional — Backend (Google Apps Script)
@@ -343,7 +344,9 @@ satu kali dari editor.
 | Lebih dari 3 foto | Kelebihan diabaikan dan muncul pesan |
 | File foto rusak | Pesan "Foto tidak bisa dibaca." |
 | Dobel klik tombol kirim | Tombol dinonaktifkan selama proses |
-| Jaringan putus saat kirim | Pesan gagal, isi form dan foto tetap |
+| Jaringan putus saat kirim | Pesan bahwa laporan belum tentu tersimpan, isi form dan foto tetap |
+| Server tidak membalas dalam 60 detik | Pesan bahwa laporan belum tentu tersimpan, tombol kirim aktif lagi |
+| Server membalas halaman galat, bukan JSON | Pesan bahwa server gagal memproses, bukan pesan koneksi |
 | Asrama tidak ada di spreadsheet | Backend membalas error "Asrama tidak ditemukan." |
 | Header "Nomor Kamar" tidak ditemukan | Backend membalas error dengan nama tab |
 | Kamar belum ada di sheet | Ditulis di baris kosong pertama |

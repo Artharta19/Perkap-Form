@@ -72,6 +72,15 @@ test('setiap input punya label yang terhubung', () => {
   });
 });
 
+test('kiriman punya batas tunggu dan pesan server/jaringan dibedakan (PRD 11.6)', () => {
+  assert.match(skrip, /BATAS_KIRIM\s*=\s*60000/);
+  assert.match(skrip, /xhr\.timeout = BATAS_KIRIM/);
+  assert.match(skrip, /xhr\.ontimeout/);
+  assert.match(skrip, /Tidak ada balasan dari server/);
+  assert.match(skrip, /Server gagal memproses laporan/);
+  assert.ok(!/Periksa koneksi internet, lalu tekan/.test(skrip), 'jangan menyalahkan koneksi saat penyebabnya belum pasti');
+});
+
 test('status pengiriman memakai aria-live (PRD 12)', () => {
   assert.match(html, /id="pesan"[^>]*role="status"[^>]*aria-live="polite"/);
 });

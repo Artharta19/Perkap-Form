@@ -492,6 +492,7 @@
   var SISI_MAKS = 1600;          // PRD 7.2: batas sisi terpanjang
   var MUTU_JPEG = 0.75;          // PRD 7.2: kualitas 0,75
   var TIPE_DIIZINKAN = ['image/jpeg', 'image/png', 'image/webp'];
+  var BATAS_KIRIM = 60000;       // temuan 9: batas tunggu balasan server
 
   var form = document.getElementById('form-laporan');
   var panelForm = document.getElementById('panel-form');
@@ -776,6 +777,7 @@
     var xhr = new XMLHttpRequest();
     xhr.open('POST', SCRIPT_URL, true);
     xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+    xhr.timeout = BATAS_KIRIM;
 
     // PRD 7.3: bilah kemajuan supaya penghuni tahu unggahan berjalan.
     xhr.upload.onprogress = function (peristiwa) {
@@ -812,7 +814,13 @@
 
     xhr.onerror = function () {
       sembunyikanProgres();
-      tampilPesan('Pengiriman gagal karena koneksi terputus. Periksa internet, lalu tekan Kirim laporan lagi.', 'galat');
+      tampilPesan('Tidak ada balasan dari server. Laporan belum tentu tersimpan; coba kirim lagi.', 'galat');
+      bukaTombol();
+    };
+
+    xhr.ontimeout = function () {
+      sembunyikanProgres();
+      tampilPesan('Server tidak membalas dalam 60 detik. Laporan belum tentu tersimpan; coba kirim lagi.', 'galat');
       bukaTombol();
     };
 
