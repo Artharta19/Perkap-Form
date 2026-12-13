@@ -91,9 +91,10 @@ test('tombol hapus foto berlabel dan tombol kirim menyebut aksi', () => {
   assert.match(skrip, /Mengirim…/);
 });
 
-test('daftar asrama punya cadangan Tulip, Dahlia, Lili (PRD 7.1)', () => {
+test('daftar asrama punya cadangan Tulip, Dahlia, Lili dan tampil lebih dulu (PRD 7.1)', () => {
   assert.match(skrip, /ASRAMA_CADANGAN\s*=\s*\['Tulip', 'Dahlia', 'Lili'\]/);
-  assert.match(html, /Memuat daftar asrama/);
+  assert.match(skrip, /isiAsrama\(ASRAMA_CADANGAN\)/);
+  assert.match(html, /<option value="" selected disabled>Pilih asrama<\/option>/);
 });
 
 test('lebar form dibatasi sekitar 520 px dan nyaman di 360 px (PRD 12)', () => {

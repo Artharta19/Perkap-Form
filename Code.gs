@@ -20,6 +20,8 @@ var PRIORITAS = ['Rendah', 'Sedang', 'Tinggi'];
 var BOBOT_PRIORITAS = { Rendah: 1, Sedang: 2, Tinggi: 3 };
 var EKSTENSI = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 var BATAS_CARI_HEADER = 30;
+var KUNCI_ASRAMA = 'daftar_asrama';
+var UMUR_CACHE_DETIK = 600;
 
 // Urutan kunci = urutan prioritas pencocokan header.
 var KOLOM = [
@@ -36,7 +38,8 @@ var KOLOM = [
  * ------------------------------------------------------------------ */
 
 /**
- * GET: daftar asrama = nama semua tab spreadsheet.
+ * GET: daftar asrama = nama semua tab yang memang asrama.
+ * Temuan 10: tab tersembunyi dan tab berawalan "_" tidak ikut, hasilnya di-cache.
  * @return {ContentService.TextOutput} JSON {status, asrama} atau {status, message}.
  */
 function doGet() {
@@ -343,15 +346,44 @@ function bacaBody_(e) {
   }
 }
 
+/**
+ * Nama tab yang boleh tampil di dropdown asrama.
+ * Tab tersembunyi dan tab berawalan "_" dianggap tab bantu (PRD 9.1).
+ */
+function isTabAsrama_(sheet) {
+  if (sheet.isSheetHidden()) return false;
+  return sheet.getName().charAt(0) !== '_';
+}
+
 function daftarAsrama_() {
-  return SpreadsheetApp.getActive().getSheets().map(function (sheet) {
-    return sheet.getName();
-  });
+  var cache = CacheService.getScriptCache();
+  var tersimpan = cache.get(KUNCI_ASRAMA);
+  if (tersimpan) {
+    try {
+      return JSON.parse(tersimpan);
+    } catch (galat) {
+      // Isi cache rusak; ambil ulang dari spreadsheet di bawah.
+    }
+  }
+
+  var daftar = SpreadsheetApp.getActive().getSheets()
+    .filter(isTabAsrama_)
+    .map(function (sheet) {
+      return sheet.getName();
+    });
+
+  try {
+    cache.put(KUNCI_ASRAMA, JSON.stringify(daftar), UMUR_CACHE_DETIK);
+  } catch (galat) {
+    // Cache penuh atau mati: daftar tetap dikembalikan.
+  }
+
+  return daftar;
 }
 
 function cariSheet_(nama) {
   var sheet = SpreadsheetApp.getActive().getSheetByName(nama);
-  if (!sheet) throw galat_('Asrama tidak ditemukan.');
+  if (!sheet || !isTabAsrama_(sheet)) throw galat_('Asrama tidak ditemukan.');
   return sheet;
 }
 

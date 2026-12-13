@@ -46,7 +46,7 @@ Pelaporan kerusakan fasilitas kamar saat ini bergantung pada pesan pribadi atau 
 | Laporan yang gagal tercatat | Kurang dari 2% |
 | Laporan yang salah tab atau salah kamar | 0 |
 | Input manual pengurus ke spreadsheet | 0 |
-| Waktu muat halaman pertama di HP | Kurang dari 3 detik |
+| Waktu muat kerangka halaman di HP | Kurang dari 3 detik |
 
 ## 4. Ruang Lingkup
 
@@ -113,7 +113,7 @@ Pelaporan kerusakan fasilitas kamar saat ini bergantung pada pesan pribadi atau 
 
 | Field | Tipe | Wajib | Aturan |
 | :-- | :-- | :-- | :-- |
-| Asrama | Dropdown | Ya | Opsi diambil dari nama tab spreadsheet. Bila gagal dimuat, memakai daftar cadangan: Tulip, Dahlia, Lili |
+| Asrama | Dropdown | Ya | Opsi diambil dari nama tab spreadsheet. Daftar cadangan Tulip, Dahlia, Lili tampil lebih dulu agar form bisa langsung dipakai, lalu diganti daftar dari backend |
 | Nomor kamar | Teks (keypad angka) | Ya | Dipangkas spasi. Backend menormalkan agar "101" cocok dengan 101 |
 | Keterangan kerusakan | Textarea | Ya | Deskripsi fasilitas yang rusak |
 | Prioritas | Dropdown | Ya | Tinggi, Sedang, Rendah. Tanpa nilai bawaan |
@@ -147,7 +147,7 @@ Teks bantuan prioritas: *Tinggi* untuk kerusakan yang mengganggu keselamatan ata
 
 | Endpoint | Fungsi |
 | :-- | :-- |
-| `doGet()` | Mengembalikan daftar asrama (nama semua tab) |
+| `doGet()` | Mengembalikan daftar asrama, yaitu nama tab yang bukan tab bantu. Tab tersembunyi dan tab berawalan `_` dilewati. Hasilnya disimpan di cache 10 menit |
 | `doPost(e)` | Menerima dan memproses laporan |
 
 ### 8.2 Validasi
@@ -190,7 +190,7 @@ Lock hanya dipegang selama pembacaan dan penulisan sheet, tidak selama unggah fo
 
 - Nama file: Pencatatan Fasilitas S.Ganjil.
 - ID spreadsheet: `<SHEET_ID>`.
-- Satu tab per asrama: **Tulip**, **Dahlia**, **Lili**. Nama tab menjadi nilai dropdown asrama, sehingga tab baru otomatis muncul di form. Tab yang bukan asrama (misalnya rekap) sebaiknya tidak ditambahkan, atau perlu dikecualikan lewat perubahan kode.
+- Satu tab per asrama: **Tulip**, **Dahlia**, **Lili**. Nama tab menjadi nilai dropdown asrama, sehingga tab baru otomatis muncul di form. Tab yang bukan asrama otomatis dikecualikan bila disembunyikan atau diberi awalan `_`, dan tab seperti itu juga tidak bisa dijadikan tujuan laporan.
 - Struktur tiap tab (header pada baris 8 di contoh awal, posisi bebas):
 
 | Kolom | Header | Diisi oleh | Keterangan |
@@ -276,7 +276,7 @@ Mengikuti identitas hijau PRTA: halaman pembuka berlatar hijau bergaris diagonal
 
 | State | Tampilan |
 | :-- | :-- |
-| Memuat daftar asrama | Dropdown berisi "Memuat daftar asrama…" |
+| Memuat daftar asrama | Dropdown langsung berisi Tulip, Dahlia, Lili; daftar dari backend menggantikannya begitu termuat |
 | Foto belum dipilih | Area unggah berbingkai putus-putus |
 | Foto dipilih | Kotak pratinjau 3 kolom dengan tombol × |
 | Foto penuh | Area unggah redup |
@@ -408,6 +408,7 @@ satu kali dari editor.
 | T14 | Dua penghuni mengirim bersamaan | Kedua laporan tercatat tanpa saling menimpa |
 | T15 | Foto asli dari HP (3–8 MB) × 3 | Terkirim sukses dalam waktu wajar |
 | T19 | Enam kiriman bersamaan, masing-masing 3 foto | Semua tercatat, tidak ada galat lock |
+| T23 | Tab tersembunyi dan tab berawalan `_` | Tidak muncul di dropdown, dan ditolak sebagai asrama |
 
 ## 17. Risiko dan Mitigasi
 

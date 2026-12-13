@@ -409,7 +409,7 @@
       <div class="bidang">
         <label for="asrama">Asrama</label>
         <select id="asrama" name="asrama" required>
-          <option value="" selected disabled>Memuat daftar asrama…</option>
+          <option value="" selected disabled>Pilih asrama</option>
         </select>
       </div>
 
@@ -549,6 +549,8 @@
   }
 
   function muatAsrama() {
+    // Temuan 10: daftar cadangan tampil lebih dulu supaya form langsung bisa dipakai,
+    // lalu diganti daftar dari backend begitu jawabannya tiba.
     isiAsrama(ASRAMA_CADANGAN);
     if (!SCRIPT_URL) return;
 

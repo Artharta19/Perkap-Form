@@ -24,6 +24,7 @@ const SUMBER = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
 function buatSheet(nama, baris, urutan) {
   const sel = baris.map((r) => r.slice());
   let gagalTulis = false;
+  let tersembunyi = false;
   const catat = (jejak) => {
     if (urutan) urutan.push(jejak);
   };
@@ -46,6 +47,13 @@ function buatSheet(nama, baris, urutan) {
     set gagalTulis(nilai) {
       gagalTulis = nilai;
     },
+    get tersembunyi() {
+      return tersembunyi;
+    },
+    set tersembunyi(nilai) {
+      tersembunyi = nilai;
+    },
+    isSheetHidden: () => tersembunyi,
     getName: () => nama,
     getLastRow() {
       let terakhir = 0;
@@ -121,7 +129,17 @@ function tabAsrama() {
 
 function pasang(sheetTab) {
   const fotoTersimpan = [];
-  const kegiatan = { lock: 0, lepas: 0, dihapus: [], formatTanggal: [], urutan: sheetTab.urutan };
+  const kegiatan = {
+    lock: 0,
+    lepas: 0,
+    dihapus: [],
+    formatTanggal: [],
+    urutan: sheetTab.urutan,
+    getSheets: 0,
+    cacheGet: 0,
+    cachePut: 0
+  };
+  const cache = new Map();
 
   const file = (blob) => ({
     nama: blob.nama,
@@ -147,7 +165,13 @@ function pasang(sheetTab) {
     SpreadsheetApp: {
       getActive() {
         return {
-          getSheets: () => sheetTab.list.map((s) => ({ getName: () => s.nama })),
+          getSheets: () => {
+            kegiatan.getSheets += 1;
+            return sheetTab.list.map((s) => ({
+              getName: () => s.nama,
+              isSheetHidden: () => s.isSheetHidden()
+            }));
+          },
           getSheetByName: (nama) => sheetTab.list.find((s) => s.nama === nama) || null
         };
       }
@@ -168,6 +192,23 @@ function pasang(sheetTab) {
     },
     PropertiesService: {
       getScriptProperties: () => ({ getProperty: () => 'FOLDER-ID-TIRUAN' })
+    },
+    CacheService: {
+      getScriptCache() {
+        return {
+          get(kunci) {
+            kegiatan.cacheGet += 1;
+            return cache.has(kunci) ? cache.get(kunci) : null;
+          },
+          put(kunci, nilai) {
+            kegiatan.cachePut += 1;
+            cache.set(kunci, nilai);
+          },
+          remove(kunci) {
+            cache.delete(kunci);
+          }
+        };
+      }
     },
     Utilities: {
       formatDate(tanggal, zona, pola) {
@@ -229,10 +270,15 @@ function lembarKosong() {
   const urutan = [];
   const tab = buatSheet('Tulip', tabAsrama(), urutan);
   const dahlia = buatSheet('Dahlia', tabAsrama(), urutan);
+  const bantu = buatSheet('_log', [['waktu', 'status']], urutan);
+  const rekap = buatSheet('Rekap', [['Total Laporan', 3]], urutan);
+  rekap.tersembunyi = true;
   return {
-    list: [tab, dahlia],
+    list: [tab, dahlia, bantu, rekap],
     tab: tab,
     dahlia: dahlia,
+    bantu: bantu,
+    rekap: rekap,
     urutan: urutan,
     gagalSimpanFoto: false,
     sibuk: false
@@ -257,10 +303,35 @@ function isi(ubah) {
  * Uji
  * ------------------------------------------------------------------ */
 
-test('doGet mengembalikan nama semua tab', () => {
+test('doGet hanya mengembalikan tab asrama, bukan tab bantu atau tersembunyi (T23)', () => {
   const gs = pasang(lembarKosong());
   const hasil = JSON.parse(gs.doGet().isi);
   assert.deepEqual(hasil, { status: 'ok', asrama: ['Tulip', 'Dahlia'] });
+});
+
+test('doGet memakai cache sehingga spreadsheet tidak dibaca ulang', () => {
+  const dunia = lembarKosong();
+  const gs = pasang(dunia);
+
+  const pertama = JSON.parse(gs.doGet().isi);
+  const kedua = JSON.parse(gs.doGet().isi);
+
+  assert.deepEqual(pertama, kedua);
+  assert.equal(dunia.list.length, 4);
+  assert.equal(gs.__kegiatan.getSheets, 1, 'getSheets cukup sekali');
+  assert.equal(gs.__kegiatan.cachePut, 1);
+});
+
+test('doPost menolak tab bantu dan tab tersembunyi sebagai asrama', () => {
+  const gs = pasang(lembarKosong());
+  assert.deepEqual(
+    JSON.parse(gs.doPost(kirim(isi({ asrama: '_log' }))).isi),
+    { status: 'error', message: 'Asrama tidak ditemukan.' }
+  );
+  assert.deepEqual(
+    JSON.parse(gs.doPost(kirim(isi({ asrama: 'Rekap' }))).isi),
+    { status: 'error', message: 'Asrama tidak ditemukan.' }
+  );
 });
 
 test('doPost mencatat laporan kamar yang sudah ada di baris yang sama (T3, T4)', () => {
