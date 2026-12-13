@@ -9,11 +9,76 @@ Status ringkas:
 | :-- | :-- |
 | PRD v1.0 | Ada, jadi baseline |
 | `solution.md` (13 temuan) | Ada, jadi urutan kerja |
-| Kode produk (`index.html`, `Code.gs`) | Ada: baseline PRD. Temuan solution.md belum diterapkan |
-| Uji lokal | 46 uji `node:test` lulus (lihat entri terbaru) |
+| Kode produk (`index.html`, `Code.gs`) | Ada: baseline PRD + temuan 3, 5, 9, 10 |
+| Uji lokal | 52 uji `node:test` lulus (lihat entri terbaru) |
 | Deployment (Apps Script, Cloudflare) | **Belum ada** — menunggu human |
 | Version control | Lokal: repo git `main`, commit awal `618b151`. Remote: belum ada, diurus human |
 | Keputusan D1–D3 | **OPEN**, tidak diambil sendiri |
+
+---
+
+## 2026-12-13 · Empat temuan tanpa gerbang: 3, 5, 9, 10
+
+**Siapa.** Agen, atas instruksi human: "lanjutkan", setelah saya menawarkan
+temuan 3, 5, 9, dan 10 (tidak bergantung pada D1–D3).
+
+**Temuan 3 — lock tidak lagi dipegang selama unggah foto.**
+Urutan `doPost` sekarang: validasi → cari tab + header → simpan foto → ambil lock
+→ tulis sheet → lepas lock di `finally`. Baca tab/header dilakukan sebelum foto
+disimpan supaya tab yang salah tidak membakar kuota Drive. Lock yang tidak didapat
+dalam 30 detik dibalas `Server sedang sibuk, coba lagi.` Foto yang sudah tersimpan
+dihapus bila langkah berikutnya gagal. PRD §6.3, §8.5, dan uji T19 diperbarui.
+Dua uji baru memeriksa urutan lewat jejak `foto > lock > tulis`, dan bahwa lock
+tidak pernah diambil saat penyimpanan foto gagal.
+
+**Temuan 5 — foto 1600 px q0,75 dan bilah kemajuan.**
+`SISI_MAKS` 2560 → 1600, `MUTU_JPEG` 0,9 → 0,75. POST pindah dari `fetch` ke
+`XMLHttpRequest` agar `xhr.upload.onprogress` bisa mengisi bilah kemajuan
+("Mengunggah foto… 42%", lalu "Menyimpan laporan…" pada 100%). Bilah itu
+`aria-live` dan tombol tetap "Mengirim…" sampai selesai. PRD §7.2, §11.5, R1 diperbarui.
+
+**Temuan 9 — batas tunggu 60 detik, pesan tidak lagi menyalahkan koneksi.**
+`xhr.timeout` 60 detik + `xhr.ontimeout`. Tiga jenis kegagalan kini dibedakan:
+server membalas JSON galat (pesan dari server), server membalas bukan JSON
+("Server gagal memproses laporan"), dan tidak ada balasan sama sekali
+("Tidak ada balasan dari server. Laporan belum tentu tersimpan; coba kirim lagi.").
+Pesan "Periksa koneksi internet" untuk kasus tanpa balasan dihapus karena
+penyebabnya belum pasti. PRD §7.3 dan tabel §14 diperbarui.
+
+**Temuan 10 — tab bantu disaring, daftar asrama di-cache.**
+`doGet` melewati tab tersembunyi dan tab berawalan `_`, lalu menyimpan hasilnya di
+`CacheService` selama 10 menit. `cariSheet_` memakai aturan yang sama, jadi tab
+bantu tidak bisa dipaksa jadi tujuan laporan lewat POST langsung. Frontend sudah
+menampilkan daftar cadangan lebih dulu; itu kini tercatat resmi di PRD §7.1 dan
+§11.5, dan metrik §3.2 diubah menjadi "waktu muat kerangka halaman". PRD §8.1,
+§9.1, dan uji T23 diperbarui.
+
+**Uji yang dijalankan (semua terlihat di output).**
+
+| Perintah | Hasil |
+| :-- | :-- |
+| `node --check` pada JS inline `index.html` | lolos |
+| `node --check` pada `Code.gs` | lolos |
+| `node --test tests/` | **52 uji, 52 lulus, 0 gagal** (46 → 52) |
+| Firefox headless 390 px, state kosong dan state mengirim | Halaman rapi; bilah kemajuan 42% dan tombol "Mengirim…" tampil benar |
+
+**Belum diuji — *unverified*, butuh human dan deployment nyata.**
+
+1. T19: enam kiriman bersamaan ke deployment asli; simulasi hanya membuktikan
+   urutannya, bukan perilaku `LockService` sungguhan.
+2. T23: tab tersembunyi dan `_log` di spreadsheet asli.
+3. T15: foto asli HP 3–8 MB × 3; catat ukuran kiriman dan waktunya di DevTools.
+   Perkiraan penghematan dari 2560 px/q0,9 ke 1600 px/q0,75 masih perkiraan
+   `solution.md`, belum diukur.
+4. Uji ulang T1–T11, T13, T14 setelah deployment versi baru.
+
+**Keputusan terbuka yang disentuh.** Tidak ada yang diubah. D1, D2, D3 tetap OPEN.
+Temuan berikutnya yang masih bergerbang: 1 dan 12 (D1), 6 (D2), 8 (D3), 2 (butuh
+nilai passcode), 4 dan 11 (mengubah model/konfigurasi, perlu persetujuan).
+
+**File yang diubah.** `Code.gs`, `index.html`, `tests/alur.test.js`,
+`tests/halaman.test.js`, PRD §3.2, §6.3, §7.1, §7.2, §7.3, §8.1, §8.5, §9.1,
+§11.5, §14, §16, R1, `docs/worklog.md`.
 
 ---
 

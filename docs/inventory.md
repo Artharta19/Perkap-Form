@@ -16,7 +16,7 @@ Form Lapor Kerusakan. Dipakai bersama `docs/worklog.md`.
 | `skills/` | pustaka skill | 10 skill desain/frontend, 367 file | Referensi. Lihat §4 |
 | `index.html` | frontend | Satu file: form, unggah foto, layar konfirmasi | Baseline PRD §7, §11, §12 |
 | `Code.gs` | backend | `doGet`, `doPost`, fungsi murni, penulisan sheet | Baseline PRD §8, §9 |
-| `tests/` | uji | 3 file, 46 uji `node:test` tanpa dependensi | Menjaga logika dan kontrak |
+| `tests/` | uji | 3 file, 52 uji `node:test` tanpa dependensi | Menjaga logika, alur `doPost`, dan kontrak |
 
 ## 2. Dokumen di `docs/`
 
