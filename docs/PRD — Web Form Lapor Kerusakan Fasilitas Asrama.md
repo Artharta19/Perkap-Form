@@ -99,12 +99,12 @@ Pelaporan kerusakan fasilitas kamar saat ini bergantung pada pesan pribadi atau 
 
 ### 6.3 Alur Backend (doPost)
 
-1. Menerima JSON dari form dan memakai kunci (lock) agar dua kiriman bersamaan tidak saling menimpa.
-2. Memvalidasi data wajib dan nilai prioritas.
-3. Mencari tab sesuai nama asrama.
-4. Menyimpan foto ke Drive dan mengambil tautannya.
-5. Mencari header tabel, lalu baris kamar yang cocok.
-6. Menulis keterangan, foto, tanggal, prioritas, dan status.
+1. Menerima JSON dari form, lalu memvalidasi data wajib dan nilai prioritas.
+2. Mencari tab sesuai nama asrama dan header tabel. Bila keduanya tidak lengkap, proses berhenti sebelum ada foto yang disimpan.
+3. Menyimpan foto ke Drive dan mengambil tautannya.
+4. Memakai kunci (lock) agar dua kiriman bersamaan tidak saling menimpa. Bila lock tidak didapat dalam 30 detik, balas `Server sedang sibuk, coba lagi.`
+5. Mencari baris kamar yang cocok, lalu menulis keterangan, foto, tanggal, prioritas, dan status.
+6. Melepas lock.
 7. Membalas `{status:"ok"}` atau `{status:"error", message:"…"}`.
 
 ## 7. Kebutuhan Fungsional — Frontend
@@ -179,6 +179,8 @@ Teks bantuan prioritas: *Tinggi* untuk kerusakan yang mengganggu keselamatan ata
 ### 8.5 Konkurensi
 
 Penulisan dilindungi `LockService` (tunggu hingga 30 detik) supaya dua laporan yang masuk bersamaan tidak menimpa baris yang sama.
+
+Lock hanya dipegang selama pembacaan dan penulisan sheet, tidak selama unggah foto ke Drive. Foto disimpan sebelum lock diambil, sehingga antrean kiriman bersamaan tetap pendek. Bila ada langkah yang gagal setelah foto tersimpan, foto itu dipindahkan ke sampah agar tidak ada laporan yang tercatat sebagian.
 
 ## 9. Struktur Data
 
@@ -400,6 +402,7 @@ satu kali dari editor.
 | T13 | Baris judul di atas header dihapus | Pencatatan tetap benar |
 | T14 | Dua penghuni mengirim bersamaan | Kedua laporan tercatat tanpa saling menimpa |
 | T15 | Foto asli dari HP (3–8 MB) × 3 | Terkirim sukses dalam waktu wajar |
+| T19 | Enam kiriman bersamaan, masing-masing 3 foto | Semua tercatat, tidak ada galat lock |
 
 ## 17. Risiko dan Mitigasi
 

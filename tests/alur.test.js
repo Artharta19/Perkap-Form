@@ -21,9 +21,12 @@ const SUMBER = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
  * Tiruan spreadsheet
  * ------------------------------------------------------------------ */
 
-function buatSheet(nama, baris) {
+function buatSheet(nama, baris, urutan) {
   const sel = baris.map((r) => r.slice());
   let gagalTulis = false;
+  const catat = (jejak) => {
+    if (urutan) urutan.push(jejak);
+  };
 
   function pastikan(r, c) {
     while (sel.length < r) sel.push([]);
@@ -70,6 +73,7 @@ function buatSheet(nama, baris) {
         },
         setValue(nilai) {
           if (gagalTulis) throw new Error('Spreadsheet error');
+          catat('tulis');
           pastikan(row, col);
           sel[row - 1][col - 1] = nilai;
           return this;
@@ -117,7 +121,7 @@ function tabAsrama() {
 
 function pasang(sheetTab) {
   const fotoTersimpan = [];
-  const kegiatan = { lock: 0, lepas: 0, dihapus: [], formatTanggal: [] };
+  const kegiatan = { lock: 0, lepas: 0, dihapus: [], formatTanggal: [], urutan: sheetTab.urutan };
 
   const file = (blob) => ({
     nama: blob.nama,
@@ -152,7 +156,9 @@ function pasang(sheetTab) {
       getScriptLock() {
         return {
           waitLock() {
+            if (sheetTab.sibuk) throw new Error('Lock timeout: another process');
             kegiatan.lock += 1;
+            kegiatan.urutan.push('lock');
           },
           releaseLock() {
             kegiatan.lepas += 1;
@@ -196,6 +202,7 @@ function pasang(sheetTab) {
           createFile(blob) {
             if (sheetTab.gagalSimpanFoto) throw new Error('Access denied: DriveApp');
             const f = file(blob);
+            kegiatan.urutan.push('foto');
             fotoTersimpan.push(f);
             return f;
           }
@@ -219,9 +226,17 @@ function pasang(sheetTab) {
 }
 
 function lembarKosong() {
-  const tab = buatSheet('Tulip', tabAsrama());
-  const dahlia = buatSheet('Dahlia', tabAsrama());
-  return { list: [tab, dahlia], tab: tab, dahlia: dahlia, gagalSimpanFoto: false };
+  const urutan = [];
+  const tab = buatSheet('Tulip', tabAsrama(), urutan);
+  const dahlia = buatSheet('Dahlia', tabAsrama(), urutan);
+  return {
+    list: [tab, dahlia],
+    tab: tab,
+    dahlia: dahlia,
+    urutan: urutan,
+    gagalSimpanFoto: false,
+    sibuk: false
+  };
 }
 
 function kirim(pesan) {
@@ -302,6 +317,36 @@ test('doPost menyebut nama tab bila header tidak ditemukan (PRD 14)', () => {
   assert.equal(balasan.message, 'Header "Foto Kerusakan" tidak ditemukan di tab Tulip.');
 });
 
+test('lock diambil setelah foto tersimpan (temuan 3)', () => {
+  const dunia = lembarKosong();
+  const gs = pasang(dunia);
+
+  gs.doPost(kirim(isi({
+    fotos: [1, 2, 3].map(() => ({ mimeType: 'image/jpeg', base64: 'AAAA' }))
+  })));
+
+  const jejak = dunia.urutan;
+  assert.equal(jejak.filter((j) => j === 'foto').length, 3);
+  assert.ok(jejak.indexOf('lock') > jejak.lastIndexOf('foto'),
+    'lock harus diambil sesudah semua foto tersimpan: ' + jejak.join(' > '));
+  assert.ok(jejak.indexOf('tulis') > jejak.indexOf('lock'),
+    'tulis sheet harus di dalam lock: ' + jejak.join(' > '));
+});
+
+test('lock yang tidak didapat dibalas "Server sedang sibuk, coba lagi." dan foto dibersihkan', () => {
+  const dunia = lembarKosong();
+  dunia.sibuk = true;
+  const gs = pasang(dunia);
+
+  const balasan = JSON.parse(gs.doPost(kirim(isi({
+    fotos: [1, 2].map(() => ({ mimeType: 'image/jpeg', base64: 'AAAA' }))
+  }))).isi);
+
+  assert.deepEqual(balasan, { status: 'error', message: 'Server sedang sibuk, coba lagi.' });
+  assert.equal(gs.__foto.filter((f) => f.trashed).length, 2, 'foto tidak boleh tertinggal');
+  assert.equal(gs.__kegiatan.lepas, 0, 'tidak ada lock yang dilepas');
+});
+
 test('lock selalu dilepas walau penyimpanan foto gagal', () => {
   const dunia = lembarKosong();
   dunia.gagalSimpanFoto = true;
@@ -310,8 +355,8 @@ test('lock selalu dilepas walau penyimpanan foto gagal', () => {
   const balasan = JSON.parse(gs.doPost(kirim(isi())).isi);
   assert.equal(balasan.status, 'error');
   assert.match(balasan.message, /Access denied: DriveApp/, 'penyebab disebutkan (PRD 14)');
-  assert.equal(gs.__kegiatan.lock, 1);
-  assert.equal(gs.__kegiatan.lepas, 1);
+  assert.equal(gs.__kegiatan.lock, 0, 'lock belum perlu diambil saat foto gagal (temuan 3)');
+  assert.equal(gs.__kegiatan.lepas, 0);
 });
 
 test('foto dihapus bila penulisan sheet gagal, tidak ada laporan separuh (PRD 12)', () => {

@@ -48,28 +48,27 @@ function doGet() {
 }
 
 /**
- * POST: simpan foto, catat ke sheet tab asrama, balas JSON.
- * Urutan mengikuti PRD 6.3; lock diambil di awal sesuai PRD 8.5.
+ * POST: validasi, simpan foto, ambil lock, catat ke sheet, balas JSON.
+ * Temuan 3: lock hanya dipegang selama penulisan sheet, bukan selama unggah foto.
  * @param {Object} e Event Apps Script berisi postData.
  * @return {ContentService.TextOutput} JSON {status, baris} atau {status, message}.
  */
 function doPost(e) {
-  var kunci = LockService.getScriptLock();
   var dibuat = [];
+  var kunci = null;
+  var terkunci = false;
 
   try {
     var isi = bacaBody_(e);
-    kunci.waitLock(30000);
 
     var periksa = validasiLaporan(isi);
     if (!periksa.ok) return json_({ status: 'error', message: periksa.message });
 
     var data = periksa.data;
-    var sheet = cariSheet_(data.asrama);
-    var tinggi = Math.max(1, Math.min(sheet.getLastRow(), BATAS_CARI_HEADER));
-    var lebar = Math.max(1, sheet.getLastColumn());
-    var header = cariKolomHeader(sheet.getRange(1, 1, tinggi, lebar).getValues());
 
+    // Baca murah lebih dulu: gagal cepat sebelum kuota Drive terpakai.
+    var sheet = cariSheet_(data.asrama);
+    var header = bacaHeader_(sheet);
     if (!header.ok) {
       return json_({
         status: 'error',
@@ -77,8 +76,17 @@ function doPost(e) {
       });
     }
 
+    // Bagian lambat, di luar lock.
     var simpan = simpanFoto_(data.asrama, data.nomorKamar, data.fotos);
     dibuat = simpan.files;
+
+    kunci = LockService.getScriptLock();
+    try {
+      kunci.waitLock(30000);
+      terkunci = true;
+    } catch (galatKunci) {
+      throw galat_('Server sedang sibuk, coba lagi.');
+    }
 
     var baris = tulisLaporan_(sheet, header, data, simpan.tautan);
     return json_({ status: 'ok', baris: baris });
@@ -87,10 +95,12 @@ function doPost(e) {
     Logger.log('doPost gagal: ' + galat);
     return json_({ status: 'error', message: pesanRamah_(galat) });
   } finally {
-    try {
-      kunci.releaseLock();
-    } catch (abaikan) {
-      // Lock tidak pernah diambil; tidak ada yang perlu dilepas.
+    if (terkunci) {
+      try {
+        kunci.releaseLock();
+      } catch (abaikan) {
+        // Lock sudah lepas sendiri; tidak ada yang perlu dilakukan.
+      }
     }
   }
 }
@@ -343,6 +353,12 @@ function cariSheet_(nama) {
   var sheet = SpreadsheetApp.getActive().getSheetByName(nama);
   if (!sheet) throw galat_('Asrama tidak ditemukan.');
   return sheet;
+}
+
+function bacaHeader_(sheet) {
+  var tinggi = Math.max(1, Math.min(sheet.getLastRow(), BATAS_CARI_HEADER));
+  var lebar = Math.max(1, sheet.getLastColumn());
+  return cariKolomHeader(sheet.getRange(1, 1, tinggi, lebar).getValues());
 }
 
 function petakanKolom_(baris, headerBaris) {
