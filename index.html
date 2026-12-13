@@ -307,6 +307,27 @@
 
   .tombol-kedua:hover:not(:disabled) { background: rgba(31, 77, 58, 0.07); }
 
+  .progres { margin-top: 16px; }
+  .progres-batang {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #E7E1D2;
+  }
+  .progres-isi {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--hijau-terang);
+    transition: width 0.18s linear;
+  }
+  .progres-teks {
+    margin: 8px 0 0;
+    font-size: 0.84rem;
+    color: #4A5851;
+  }
+
   .pesan {
     margin: 14px 0 0;
     font-size: 0.9rem;
@@ -436,6 +457,12 @@
       </div>
 
       <button class="tombol" id="kirim" type="submit">Kirim laporan</button>
+
+      <div class="progres" id="progres" hidden>
+        <div class="progres-batang" aria-hidden="true"><span class="progres-isi" id="progres-isi"></span></div>
+        <p class="progres-teks" id="progres-teks" role="status" aria-live="polite"></p>
+      </div>
+
       <p class="pesan" id="pesan" role="status" aria-live="polite"></p>
     </form>
   </section>
@@ -462,8 +489,8 @@
 
   var ASRAMA_CADANGAN = ['Tulip', 'Dahlia', 'Lili'];
   var MAKS_FOTO = 3;
-  var SISI_MAKS = 2560;          // PRD 7.2: batas sisi terpanjang
-  var MUTU_JPEG = 0.9;           // PRD 7.2: kualitas 0,9
+  var SISI_MAKS = 1600;          // PRD 7.2: batas sisi terpanjang
+  var MUTU_JPEG = 0.75;          // PRD 7.2: kualitas 0,75
   var TIPE_DIIZINKAN = ['image/jpeg', 'image/png', 'image/webp'];
 
   var form = document.getElementById('form-laporan');
@@ -478,6 +505,9 @@
   var daftarPratinjau = document.getElementById('pratinjau');
   var tombolKirim = document.getElementById('kirim');
   var kolomPesan = document.getElementById('pesan');
+  var kotakProgres = document.getElementById('progres');
+  var isiProgres = document.getElementById('progres-isi');
+  var teksProgres = document.getElementById('progres-teks');
   var tombolBaru = document.getElementById('laporan-baru');
 
   var foto = [];        // { dataUrl, base64, nama }
@@ -715,6 +745,7 @@
     sedangProses = false;
     tombolKirim.disabled = false;
     tombolKirim.textContent = 'Kirim laporan';
+    sembunyikanProgres();
   }
 
   function tampilSukses() {
@@ -723,46 +754,69 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function tampilProgres(persen) {
+    kotakProgres.hidden = false;
+    isiProgres.style.width = persen + '%';
+    teksProgres.textContent = persen >= 100
+      ? 'Menyimpan laporan…'
+      : 'Mengunggah foto… ' + persen + '%';
+  }
+
+  function sembunyikanProgres() {
+    kotakProgres.hidden = true;
+    isiProgres.style.width = '0%';
+    teksProgres.textContent = '';
+  }
+
   function kirimLaporan(muatan) {
     kunciTombol();
     kosongkanPesan();
+    tampilProgres(0);
 
-    fetch(SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(muatan)
-    })
-      .then(function (respons) {
-        return respons.text();
-      })
-      .then(function (teks) {
-        var data = null;
-        try {
-          data = JSON.parse(teks);
-        } catch (galat) {
-          data = null;
-        }
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', SCRIPT_URL, true);
+    xhr.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
 
-        // Server membalas sesuatu yang bukan JSON: masalah ada di server.
-        if (!data || typeof data.status !== 'string') {
-          throw { jenis: 'server' };
-        }
-        if (data.status === 'ok') {
-          tampilSukses();
-          return;
-        }
+    // PRD 7.3: bilah kemajuan supaya penghuni tahu unggahan berjalan.
+    xhr.upload.onprogress = function (peristiwa) {
+      if (peristiwa.lengthComputable && peristiwa.total > 0) {
+        tampilProgres(Math.min(99, Math.round((peristiwa.loaded / peristiwa.total) * 100)));
+      }
+    };
 
-        tampilPesan(data.message || 'Laporan ditolak server. Periksa isi form lalu kirim lagi.', 'galat');
+    xhr.onload = function () {
+      sembunyikanProgres();
+
+      var data = null;
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch (galat) {
+        data = null;
+      }
+
+      // Server membalas sesuatu yang bukan JSON: masalah ada di server.
+      if (!data || typeof data.status !== 'string') {
+        tampilPesan('Server gagal memproses laporan. Coba kirim lagi sebentar lagi.', 'galat');
         bukaTombol();
-      })
-      .catch(function (galat) {
-        if (galat && galat.jenis === 'server') {
-          tampilPesan('Server gagal memproses laporan. Coba kirim lagi sebentar lagi.', 'galat');
-        } else {
-          tampilPesan('Pengiriman gagal karena koneksi terputus. Periksa internet, lalu tekan Kirim laporan lagi.', 'galat');
-        }
-        bukaTombol();
-      });
+        return;
+      }
+
+      if (data.status === 'ok') {
+        tampilSukses();
+        return;
+      }
+
+      tampilPesan(data.message || 'Laporan ditolak server. Periksa isi form lalu kirim lagi.', 'galat');
+      bukaTombol();
+    };
+
+    xhr.onerror = function () {
+      sembunyikanProgres();
+      tampilPesan('Pengiriman gagal karena koneksi terputus. Periksa internet, lalu tekan Kirim laporan lagi.', 'galat');
+      bukaTombol();
+    };
+
+    xhr.send(JSON.stringify(muatan));
   }
 
   form.addEventListener('submit', function (peristiwa) {

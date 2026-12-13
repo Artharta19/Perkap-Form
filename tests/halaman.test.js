@@ -46,14 +46,23 @@ test('tipografi PRD 11.3 memakai Playfair Display dan DM Sans dengan fallback', 
 });
 
 test('POST memakai text/plain agar tidak ada preflight CORS', () => {
-  assert.match(skrip, /Content-Type':\s*'text\/plain;charset=utf-8'/);
+  assert.match(skrip, /setRequestHeader\('Content-Type', 'text\/plain;charset=utf-8'\)/);
+  assert.ok(!/application\/json/.test(skrip), 'jangan pakai application/json');
 });
 
-test('foto dibatasi 3, 2560 px, kualitas 0,9 (PRD 7.2)', () => {
+test('foto dibatasi 3, 1600 px, kualitas 0,75 (PRD 7.2)', () => {
   assert.match(skrip, /MAKS_FOTO\s*=\s*3/);
-  assert.match(skrip, /SISI_MAKS\s*=\s*2560/);
-  assert.match(skrip, /MUTU_JPEG\s*=\s*0\.9/);
+  assert.match(skrip, /SISI_MAKS\s*=\s*1600/);
+  assert.match(skrip, /MUTU_JPEG\s*=\s*0\.75/);
   assert.match(html, /accept="image\/jpeg,image\/png,image\/webp"/);
+});
+
+test('pengiriman memakai XHR dengan bilah kemajuan (PRD 7.2)', () => {
+  assert.match(skrip, /new XMLHttpRequest\(\)/);
+  assert.match(skrip, /xhr\.upload\.onprogress/);
+  assert.match(skrip, /Mengunggah foto… /);
+  assert.match(skrip, /Menyimpan laporan…/);
+  assert.match(html, /id="progres"/);
 });
 
 test('setiap input punya label yang terhubung', () => {

@@ -125,7 +125,8 @@ Teks bantuan prioritas: *Tinggi* untuk kerusakan yang mengganggu keselamatan ata
 
 - Validasi tipe file: hanya JPG, PNG, WebP. File lain ditolak dengan pesan jelas.
 - Foto digambar ulang di canvas dan dikodekan sebagai JPEG.
-- Batas sisi terpanjang **2560 px** dan kualitas **0,9**. Foto yang lebih kecil tidak diperbesar.
+- Batas sisi terpanjang **1600 px** dan kualitas **0,75**. Foto yang lebih kecil tidak diperbesar. Setelan ini menjaga tiga foto tetap terkirim di bawah dua menit pada sinyal lemah.
+- Selama pengiriman, bilah kemajuan menampilkan persentase unggahan, lalu berubah menjadi "Menyimpan laporan…" saat unggahan selesai.
 - Hasil dikonversi ke Base64 untuk dikirim dalam JSON.
 - Pratinjau tiap foto dengan tombol hapus (×). Tombol pilih foto dinonaktifkan secara visual saat sudah 3 foto.
 - Bila lebih dari 3 foto dipilih, kelebihannya diabaikan dan muncul pesan "Maksimal 3 foto per laporan."
@@ -278,7 +279,8 @@ Mengikuti identitas hijau PRTA: halaman pembuka berlatar hijau bergaris diagonal
 | Foto belum dipilih | Area unggah berbingkai putus-putus |
 | Foto dipilih | Kotak pratinjau 3 kolom dengan tombol × |
 | Foto penuh | Area unggah redup |
-| Mengirim | Tombol nonaktif, teks "Mengirim…" |
+| Mengirim | Tombol nonaktif, teks "Mengirim…", bilah kemajuan berjalan |
+| Unggahan selesai | Bilah kemajuan penuh, teks "Menyimpan laporan…" |
 | Gagal | Pesan merah di bawah tombol, data form tetap |
 | Sukses | Kartu "Laporan terkirim" dan tombol "Buat laporan baru" |
 
@@ -408,7 +410,7 @@ satu kali dari editor.
 
 | No | Risiko | Dampak | Mitigasi |
 | :-- | :-- | :-- | :-- |
-| R1 | Foto besar membuat kiriman melewati batas ukuran atau waktu Apps Script | Laporan gagal | Foto dikompres di browser (2560 px, kualitas 0,9). Uji dengan foto asli. Bila perlu turunkan batas resolusi |
+| R1 | Foto besar membuat kiriman melewati batas ukuran atau waktu Apps Script | Laporan gagal | Foto dikompres di browser (1600 px, kualitas 0,75) dan unggahan menampilkan kemajuan. Uji dengan foto asli; bila masih berat, turunkan lagi batasnya |
 | R2 | Izin Drive tidak sampai ke deployment | Semua laporan gagal | Otorisasi lewat editor, lalu New version. Dokumentasikan di panduan |
 | R3 | Foto dapat dilihat siapa saja yang memiliki tautan | Kebocoran privasi bila tautan tersebar | Tautan hanya ada di sheet internal. Pertimbangkan akses terbatas pada versi lanjutan |
 | R4 | URL Web App berubah karena deployment baru | Form berhenti bekerja | Selalu pakai New version pada deployment yang sama |
