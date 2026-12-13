@@ -1,0 +1,34 @@
+# Sensitive — jangan pernah masuk commit.
+
+# 1. ID produksi: spreadsheet "SPS" dan folder Drive foto.
+#    File ini memuat kedua ID asli. Nilainya juga sudah diganti placeholder di PRD.
+Links/
+
+# 2. Rahasia & kredensial.
+.env
+.env.*
+*.pem
+*.key
+*.p12
+credentials.json
+client_secret*.json
+service-account*.json
+.clasp.json
+
+# 3. Data laporan pengguna.
+#    Foto kerusakan dan ekspor sheet tidak boleh ikut repo.
+*.csv
+*.xlsx
+uploads/
+drive-export/
+
+# 4. Sampah OS & editor.
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+
+# 5. Pustaka skill pihak ketiga (~12 MB, 367 file).
+#    Tidak dilacak sesuai keputusan: yang di-commit hanya AGENTS.md dan docs/.
+skills/
