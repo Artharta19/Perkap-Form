@@ -26,6 +26,7 @@ Form Lapor Kerusakan. Dipakai bersama `docs/worklog.md`.
 | `solution.md` | Ada, 13 temuan. Dipakai sebagai urutan kerja |
 | `inventory.md` | Dokumen ini |
 | `worklog.md` | Catatan kerja berurutan waktu |
+| `DEPLOY.md` | Panduan deploy langkah demi langkah, termasuk aturan akun dan masalah yang sudah pernah terjadi |
 
 ## 3. `Links/Links.docx` — hati-hati
 

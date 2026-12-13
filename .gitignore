@@ -22,6 +22,10 @@ service-account*.json
 uploads/
 drive-export/
 
+# 3b. Hasil `sed` untuk unggahan: index.html dengan SCRIPT_URL terisi.
+#     Dibuat ulang dari index.html repo, jadi tidak perlu dilacak.
+deploy/
+
 # 4. Sampah OS & editor.
 .DS_Store
 Thumbs.db

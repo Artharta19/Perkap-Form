@@ -11,9 +11,50 @@ Status ringkas:
 | `solution.md` (13 temuan) | Ada, jadi urutan kerja |
 | Kode produk (`index.html`, `Code.gs`) | Ada: baseline PRD + temuan 3, 5, 9, 10 |
 | Uji lokal | 52 uji `node:test` lulus (lihat entri terbaru) |
-| Deployment (Apps Script, Cloudflare) | **Belum ada** — menunggu human |
+| Deployment (Apps Script, Cloudflare) | Sebagian: backend menjawab, form mencapai `doPost`; Drive dan Cloudflare belum selesai |
+| Panduan deploy | `docs/DEPLOY.md` |
 | Version control | Lokal: repo git `main`, commit awal `618b151`. Remote: belum ada, diurus human |
 | Keputusan D1–D3 | **OPEN**, tidak diambil sendiri |
+
+---
+
+## 2026-12-13 · Panduan deploy dan aturan akun
+
+**Siapa.** Agen, atas permintaan human: "buatkan tutorial deploy website ini".
+
+**Latar.** Percobaan deployment oleh human memunculkan empat kegagalan berurutan
+yang tidak tercatat di PRD §15: akun Workspace menolak deployment, halaman memakai
+`SCRIPT_URL` kosong, request tidak sampai ke script sampai-sampai muncul sebagai
+galat CORS, lalu `doPost` gagal di Drive karena akun editor dan akun deployment
+berbeda. Semua itu sekarang jadi bahan `docs/DEPLOY.md`.
+
+**File baru.** `docs/DEPLOY.md` — 13 bagian: aturan satu akun, spreadsheet, folder,
+script, deploy Web App, verifikasi `/exec` dan uji POST tanpa menulis data, penyiapan
+`deploy/index.html`, Cloudflare Pages, cara memperbarui versi, uji asap T1–T19,
+tabel masalah yang sudah pernah terjadi, keamanan, dan checklist serah terima.
+
+**Temuan penting yang dicatat.**
+
+1. Akun `@um.ac.id` diblokir untuk membuat deployment, termasuk untuk project kosong.
+   Solusinya Gmail pribadi atau Gmail khusus asrama.
+2. `ujiIzinDrive()` berjalan sebagai akun **editor**, sedangkan Web App berjalan
+   sebagai **pemilik deployment**. Kalau berbeda, folder bisa lolos di editor tetapi
+   ditolak saat form dipakai. Pesannya `Akses ditolak: DriveApp.`
+3. Uji POST dengan data kosong membalas `Data belum lengkap.` tanpa menulis baris
+   atau foto. Ini cara aman memastikan URL, CORS, dan `doPost` sehat.
+4. `Executions` yang kosong setelah gagal berarti request tidak sampai ke script.
+   Pastikan juga project yang dibuka sama dengan project yang di-deploy.
+
+**Tidak diubah.** `index.html`, `Code.gs`, PRD, dan keputusan D1–D3. Hanya dokumentasi
+dan `.gitignore` (menambahkan `deploy/`, folder hasil `sed` yang tidak boleh ikut
+commit).
+
+**Belum diuji.** Seluruh isi `docs/DEPLOY.md` yang bertanda "belum" di bagian status:
+penyimpanan foto ke Drive dan hosting Cloudflare Pages belum pernah berhasil.
+Agen tidak menekan tombol deploy apa pun.
+
+**File yang diubah.** `docs/DEPLOY.md` (baru), `docs/inventory.md`, `docs/worklog.md`,
+`.gitignore`.
 
 ---
 
