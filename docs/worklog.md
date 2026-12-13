@@ -11,8 +11,39 @@ Status ringkas:
 | `solution.md` (13 temuan) | Ada, jadi urutan kerja |
 | Kode produk (`index.html`, `Code.gs`) | **Belum ada** |
 | Deployment (Apps Script, Cloudflare) | **Belum ada** |
-| Version control | **Belum ada** (bukan repo git saat log ini ditulis) |
+| Version control | Lokal: repo git `main`, commit awal `618b151`. Remote: belum ada, diurus human |
 | Keputusan D1–D3 | **OPEN**, tidak diambil sendiri |
+
+---
+
+## 2026-12-13 · Setup git lokal dan bersih-bersih ID
+
+**Siapa.** Agen, atas permintaan human: "use git first for remote repo ill handle my
+self, also make .gitignore for every sensitive file".
+
+**Yang dikerjakan.**
+
+1. `git init -b main` di akar repo. Identitas commit diset lokal saja
+   (`Artharta19` + email global), tidak mengubah config global.
+2. `.gitignore` baru, mengabaikan lima kelompok: `Links/` (ID produksi), rahasia
+   dan kredensial (`.env*`, `*.pem`, `*.key`, `credentials.json`, `.clasp.json`),
+   ekspor data laporan (`*.csv`, `*.xlsx`, `uploads/`), sampah OS, dan `skills/`.
+3. ID asli di PRD diganti placeholder di 3 tempat: §8.3 (`<FOLDER_ID>`),
+   §9.1 (`<SHEET_ID>`), §13.1 (`<FOLDER_ID>`). Ditambah satu kalimat di §13.1
+   yang menyebut nilai asli hanya ada di `Links/Links.docx`.
+4. Commit awal `618b151`: `.gitignore`, `AGENTS.md`, PRD, `solution.md`,
+   `inventory.md`, `worklog.md` — 6 file.
+
+**Verifikasi (dijalankan).**
+
+| Perintah | Hasil |
+| :-- | :-- |
+| `git status --ignored --short` | Hanya `!! Links/` dan `!! skills/` yang diabaikan, sisanya bersih |
+| `git grep -E '1z89…\|1gNEh…' HEAD` | Tidak ada hasil — tidak ada ID asli di commit |
+| `git log --oneline` | Satu commit: `618b151` |
+
+**Catatan.** Remote belum dibuat. Human memegang sendiri pembuatan repo dan
+`git remote add`. Selama remote belum ada, commit hanya tersimpan lokal.
 
 ---
 
