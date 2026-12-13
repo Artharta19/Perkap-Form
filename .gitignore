@@ -32,6 +32,9 @@ Thumbs.db
 desktop.ini
 *.swp
 *~
+# Berkas kunci Office/LibreOffice: bisa memuat nama pengguna dan path lokal.
+.~lock.*#
+~$*
 
 # 5. Pustaka skill pihak ketiga (~12 MB, 367 file).
 #    Tidak dilacak sesuai keputusan: yang di-commit hanya AGENTS.md dan docs/.

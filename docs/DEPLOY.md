@@ -37,7 +37,7 @@ buka `script.google.com` > **New project** > **Deploy > New deployment > Web app
 Kalau project kosong pun gagal, batasnya ada di akun, bukan di kode.
 
 **Keputusan yang disarankan:** pakai Gmail pribadi, lebih baik Gmail khusus untuk
-form ini (misalnya `lapor.asrama.prta@gmail.com`), supaya bisa diserahkan ke pengurus
+form ini (misalnya `<nama-pilihan>@gmail.com`), supaya bisa diserahkan ke pengurus
 berikutnya. Gmail khusus ini yang memiliki folder foto, script, dan deployment.
 
 ### Akun yang menjalankan kode bukan selalu akun yang Anda lihat
@@ -159,7 +159,7 @@ Repo menyimpan `SCRIPT_URL` kosong, dan ada uji yang menjaganya. Jangan ubah
 `index.html` di repo; buat salinan untuk diunggah:
 
 ```bash
-cd "/home/jabbarun/Jabbar/VSCODE/Form Perlengkapan"
+cd "/path/ke/Form Perlengkapan"
 rm -rf deploy && mkdir -p deploy
 sed "s|var SCRIPT_URL = '';|var SCRIPT_URL = 'URL_EXEC_ANDA';|" index.html > deploy/index.html
 grep -n "SCRIPT_URL =" deploy/index.html
